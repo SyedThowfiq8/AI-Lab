@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Recommendations</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Lobster&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background: linear-gradient(270deg, #ff6f61, #de6262, #ffb88c);
+      background-size: 600% 600%;
+      animation: gradientBG 12s ease infinite;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+    }
+    @keyframes gradientBG {
+      0% {background-position:0% 50%}
+      50% {background-position:100% 50%}
+      100% {background-position:0% 50%}
+    }
+    .card {
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      color: #fff;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+      padding: 2rem;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+    h2 {
+      font-family: 'Lobster', cursive;
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .list-group-item {
+      border: none;
+      border-radius: 15px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #ff9966, #ff5e62);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: 0.4s;
+    }
+    .list-group-item:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.5);
+    }
+    .btn-custom {
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      transition: 0.4s;
+      border-radius: 50px;
+      padding: 12px 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      text-decoration: none;
+      display: inline-block;
+      margin: 5px;
+    }
+    .btn-custom:hover {
+      transform: scale(1.1);
+      background: linear-gradient(135deg, #dd2476, #ff512f);
+      color: #fff;
+    }
+    .filter-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-5">
+    <div class="card mx-auto" style="max-width: 700px;">
+      <h2>🍴 Recommended Recipes</h2>
+      <p class="text-center mb-4">
+        Cuisine: <strong>{{ cuisine }}</strong> | Diet: <strong>{{ diet if diet else "Any" }}</strong>
+      </p>
+
+<!-- Buttons for list operations -->
+<div class="filter-container">
+    <a href="{{ url_for('list_recipes') }}" class="btn btn-custom">👀 View All</a>
+    <a href="{{ url_for('sort_recipes') }}" class="btn btn-custom">🔃 Sort Alphabetically</a>
+    <form action="{{ url_for('filter_by_ingredient') }}" method="POST" style="display:inline-block;">
+        
+        <button type="submit" class="btn btn-custom">🧂 Filter by Ingredient</button>
+    </form>
+
+
+</div>
+
+  <div class="d-flex flex-wrap justify-content-center">
+    {% for ing in ingredients %}
+      <form action="/exclude_ingredient" method="get" style="display:inline;">
+        <input type="hidden" name="ingredient" value="{{ ing }}">
+        <button type="submit" class="btn btn-custom">{{ ing }}</button>
+      </form>
+    {% endfor %}
+  </div>
+      {% if results %}
+        <ul class="list-group mb-4" id="recipeList">
+          {% for r in results %}
+            <li class="list-group-item text-center" onclick="showChart('{{ r }}')">
+              {{ r | capitalize }}
+            </li>
+          {% endfor %}
+        </ul>
+
+        <!-- Chart container -->
+        <div class="mt-4 text-center">
+          <canvas id="dishChart" width="400" height="400"></canvas>
+        </div>
+
+        <script>
+          let chartInstance = null;
+
+          let recipeData = {
+            dosa: ["Rice", "Lentil", "Salt", "Water"],
+            chicken_biryani: ["Chicken", "Rice", "Spices", "Onion"],
+            palak_paneer: ["Spinach", "Paneer", "Spices"],
+            pizza: ["Flour", "Cheese", "Tomato", "Olive"],
+            pasta: ["Flour", "Egg", "Sauce"],
+            risotto: ["Rice", "Mushroom", "Cheese"],
+            sushi: ["Rice", "Fish", "Seaweed"],
+            ramen: ["Noodles", "Pork", "Broth"],
+            tempura: ["Shrimp", "Flour", "Oil"],
+            falafel: ["Chickpeas", "Onion", "Garlic"],
+            hummus: ["Chickpeas", "Sesame", "Olive Oil"],
+            shawarma: ["Chicken", "Spices", "Bread"],
+            tacos: ["Tortilla", "Beef", "Lettuce"],
+            guacamole: ["Avocado", "Tomato", "Onion"],
+            burrito: ["Beans", "Rice", "Tortilla"],
+            fried_rice: ["Rice", "Egg", "Soy Sauce"],
+            dumplings: ["Flour", "Pork", "Cabbage"],
+            mapo_tofu: ["Tofu", "Chili", "Sauce"]
+          };
+
+          let originalResults = [...document.querySelectorAll('#recipeList .list-group-item')].map(el => el.textContent.toLowerCase());
+
+          function showChart(dish) {
+            const ctx = document.getElementById('dishChart').getContext('2d');
+            const ingredients = recipeData[dish.toLowerCase()] || ["Unknown"];
+
+            if (chartInstance) {
+              chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+              type: 'pie',
+              data: {
+                labels: ingredients,
+                datasets: [{
+                  data: ingredients.map(() => Math.floor(Math.random() * 20) + 10),
+                  backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff', '#ff9f40'],
+                  borderWidth: 2,
+                  borderColor: '#fff'
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: '#fff', font: { size: 14 } } },
+                  title: {
+                    display: true,
+                    text: dish.charAt(0).toUpperCase() + dish.slice(1) + ' - Ingredient Breakdown',
+                    color: '#fff',
+                    font: { size: 18 }
+                  }
+                }
+              }
+            });
+          }
+
+          // List operations
+          function viewAll() {
+            const list = document.getElementById('recipeList');
+            list.innerHTML = '';
+            originalResults.forEach(r => {
+              const li = document.createElement('li');
+              li.textContent = r.charAt(0).toUpperCase() + r.slice(1);
+              li.className = 'list-group-item text-center';
+              li.onclick = () => showChart(r);
+              list.appendChild(li);
+            });
+          }
+
+          function sortRecipes() {
+            const sorted = [...originalResults].sort();
+            const list = document.getElementById('recipeList');
+            list.innerHTML = '';
+            sorted.forEach(r => {
+              const li = document.createElement('li');
+              li.textContent = r.charAt(0).toUpperCase() + r.slice(1);
+              li.className = 'list-group-item text-center';
+              li.onclick = () => showChart(r);
+              list.appendChild(li);
+            });
+          }
+
+          function filterVegan() {
+            const list = document.getElementById('recipeList');
+            list.innerHTML = '';
+            Object.keys(recipeData).forEach(r => {
+              if (r === 'dosa' || r === 'falafel' || r === 'hummus') { // example vegan recipes
+                const li = document.createElement('li');
+                li.textContent = r.charAt(0).toUpperCase() + r.slice(1);
+                li.className = 'list-group-item text-center';
+                li.onclick = () => showChart(r);
+                list.appendChild(li);
+              }
+            });
+          }
+
+          function filterGlutenFree() {
+            const list = document.getElementById('recipeList');
+            list.innerHTML = '';
+            Object.keys(recipeData).forEach(r => {
+              if (r === 'dosa' || r === 'risotto' || r === 'falafel' || r === 'hummus' || r === 'mapo_tofu') { // example gluten free
+                const li = document.createElement('li');
+                li.textContent = r.charAt(0).toUpperCase() + r.slice(1);
+                li.className = 'list-group-item text-center';
+                li.onclick = () => showChart(r);
+                list.appendChild(li);
+              }
+            });
+          }
+
+
+          
+        </script>
+      {% else %}
+        <p class="alert alert-danger text-center mt-3">❌ No recipes found for your selection.</p>
+      {% endif %}
+
+      <div class="text-center mt-4">
+        <a href="/" class="btn btn-custom">🔙 Back to Home</a>
+      </div>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="/add_recipe" class="btn btn-custom">➕ Add Recipe</a>
+      <a href="/delete_recipe" class="btn btn-custom">❌ Delete Recipe</a>
+    </div>
+    
+<p>cooking steps and calories </p>    
+
+<ul class="list-group">
+  {% for r in results %}
+    <li class="list-group-item">
+      <a href="{{ url_for('recipe_detail', recipe_name=r) }}">
+        {{ r.capitalize() }}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+    
+<a href="{{ url_for('recipes') }}" class="btn btn-custom mt-3">🍽️ Cooking Guide</a>
+    <a href="/astar" class="btn btn-custom">⭐ A* Search Recommender</a>
+    <a href="/ao_star_user" class="btn btn-custom">⭐ AO* Search Recommender</a>
+  </div>
+</body>
+</html>

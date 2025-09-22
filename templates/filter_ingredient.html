@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Filter Recipes by Ingredient</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Lobster&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(270deg, #0f2027, #203a43, #2c5364);
+            --text-color: #fff;
+            --card-bg: rgba(255,255,255,0.12);
+            --btn-gradient: linear-gradient(135deg, #ff416c, #ff4b2b);
+            --btn-hover-gradient: linear-gradient(135deg, #ff4b2b, #ff416c);
+            --shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+        body {
+            background: var(--bg-gradient);
+            background-size: 600% 600%;
+            animation: gradientBG 16s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 3rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 600px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 3rem 3rem;
+            box-shadow: var(--shadow);
+            animation: fadeIn 1.25s ease forwards;
+        }
+        h2 {
+            font-family: 'Lobster', cursive;
+            font-size: 2.6rem;
+            margin-bottom: 2.2rem;
+            text-align: center;
+            text-shadow: 2px 5px 12px rgba(0,0,0,0.7);
+        }
+        form input[type="text"] {
+            border-radius: 18px;
+            border: none;
+            padding: 0.85rem 1.3rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            width: 100%;
+            color: var(--text-color);
+            background: rgba(255,255,255,0.3);
+            box-shadow: inset 0 0 12px rgba(255,255,255,0.2);
+            transition: background 0.3s ease;
+            outline: none;
+        }
+        form input[type="text"]:focus {
+            background: rgba(255,255,255,0.5);
+        }
+        .btn-custom {
+            background: var(--btn-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 14px;
+            margin-top: 1.4rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-color);
+            width: 100%;
+            box-shadow: 0 12px 40px rgba(255,75,43,0.6);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.35s ease, transform 0.3s ease;
+        }
+        .btn-custom:hover {
+            background: var(--btn-hover-gradient);
+            transform: scale(1.07);
+        }
+        ul.list-group {
+            margin-top: 2rem;
+            border-radius: 20px;
+            box-shadow: inset 0 0 30px rgba(255,255,255,0.15);
+        }
+        .list-group-item {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            border: none;
+            border-radius: 15px;
+            margin-bottom: 1.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            cursor: default;
+            user-select: none;
+            text-align: center;
+        }
+        p.text-center {
+            margin-top: 1.8rem;
+            font-weight: 600;
+            font-size: 1.3rem;
+            text-shadow: 1px 1px 6px rgba(0,0,0,0.45);
+        }
+        .btn-custom.w-100 {
+            margin-top: 1.6rem;
+        }
+        .text-center.mt-3 a {
+            margin-top: 2rem;
+            display: inline-block;
+            font-weight: 700;
+            padding: 0.8rem 2.7rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 50px;
+            background: var(--btn-gradient);
+            box-shadow: 0 10px 40px rgba(255,75,43,0.5);
+            transition: background 0.35s ease, transform 0.3s ease;
+            user-select: none;
+        }
+        .text-center.mt-3 a:hover {
+            background: var(--btn-hover-gradient);
+            transform: scale(1.07);
+        }
+        @keyframes gradientBG {
+            0% {background-position:0% 50%;}
+            50% {background-position:100% 50%;}
+            100% {background-position:0% 50%;}
+        }
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(35px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🔎 Filter Recipes by Ingredient</h2>
+    <form method="POST" class="mb-3">
+        <input type="text" name="ingredient" placeholder="Enter ingredient..." required autocomplete="off" />
+        <button type="submit" class="btn btn-custom w-100">Search</button>
+    </form>
+    {% if results %}
+        <ul class="list-group">
+            {% for r in results %}
+                <li class="list-group-item">{{ r | capitalize }}</li>
+            {% endfor %}
+        </ul>
+    {% elif ingredient %}
+        <p class="text-center">No recipes found containing '{{ ingredient }}'</p>
+    {% endif %}
+    <div class="text-center mt-3">
+        <a href="/" class="btn btn-custom w-auto">🏠 Home</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ recipe }} - Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <style>
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 700px;
+            margin-top: 3rem;
+            background: #ffffffdd;
+            border-radius: 20px;
+            padding: 2.5rem 3rem;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            font-family: 'Lobster', cursive;
+            font-weight: 700;
+            color: #d6336c;
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-shadow: 2px 2px 5px rgba(214,51,108,0.5);
+        }
+        h4 {
+            font-weight: 600;
+            color: #6f2c5e;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #d6336c;
+            padding-bottom: 0.25rem;
+        }
+        ol {
+            padding-left: 1.4rem;
+            color: #555;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        ol li {
+            padding: 0.4rem 0;
+        }
+        p.no-steps {
+            font-size: 1.2rem;
+            color: #777;
+            font-style: italic;
+            text-align: center;
+            padding: 1rem 0;
+        }
+        ul.nutrition-info {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            color: #444;
+        }
+        ul.nutrition-info li {
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+        }
+        a.btn-primary {
+            display: block;
+            width: 200px;
+            margin: 2rem auto 0 auto;
+            padding: 0.65rem 0;
+            font-weight: 700;
+            font-size: 1.15rem;
+            border-radius: 50px;
+            box-shadow: 0 6px 18px rgba(214,51,108,0.6);
+            transition: background 0.3s ease, transform 0.25s ease;
+        }
+        a.btn-primary:hover {
+            background-color: #b32357;
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(179,35,87,0.8);
+        }
+        @media (max-width: 576px) {
+            .container {
+                margin: 1.5rem 1rem;
+                padding: 1.8rem 2rem;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+            ul.nutrition-info, ol {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container shadow rounded">
+    <h1>{{ recipe }}</h1>
+
+    <h4>Cooking Steps:</h4>
+    {% if steps %}
+    <ol>
+        {% for step in steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+    </ol>
+    {% else %}
+        <p class="no-steps">No cooking steps found.</p>
+    {% endif %}
+
+    <hr/>
+
+    <h4>Nutritional Information (approx):</h4>
+    <ul class="nutrition-info">
+        <li><strong>Calories:</strong> {{ calories }}</li>
+        <li><strong>Protein:</strong> {{ protein }} g</li>
+        <li><strong>Fat:</strong> {{ fat }} g</li>
+    </ul>
+
+    <a href="{{ url_for('home') }}" class="btn btn-primary">Back to Recipes</a>
+</div>
+</body>
+</html>

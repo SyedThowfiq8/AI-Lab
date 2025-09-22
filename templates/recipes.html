@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipes List</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ff758c, #ff7eb3);
+            --text-color: #fff;
+            --bg-gradient: linear-gradient(270deg, #42275a, #734b6d, #42275a);
+            --link-hover: #ffc1e3;
+            --container-bg: rgba(255, 255, 255, 0.1);
+            --shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+        }
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            padding: 3rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            background: var(--container-bg);
+            backdrop-filter: blur(16px);
+            max-width: 540px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow);
+            animation: fadeIn 1.2s ease forwards;
+        }
+        h2 {
+            font-family: 'Lobster', cursive;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 2px 4px 10px rgba(0,0,0,0.4);
+        }
+        ul.list-group {
+            border-radius: 16px;
+            box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.1);
+        }
+        .list-group-item {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+        }
+        .list-group-item:hover {
+            background: linear-gradient(135deg, #ff9aad, #ff55a1);
+            transform: scale(1.03);
+        }
+        a {
+            color: var(--text-color);
+            font-weight: 600;
+            text-decoration: none;
+            display: block;
+            padding: 0.75rem 1rem;
+            user-select: none;
+        }
+        a:hover {
+            text-decoration: underline;
+            color: var(--link-hover);
+        }
+        .btn-light {
+            display: block;
+            margin: 2rem auto 0 auto;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.2);
+            transition: 0.3s ease;
+        }
+        .btn-light:hover {
+            background: white;
+            color: #42275a;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(35px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>All Recipes - Step-by-Step Guide</h2>
+    <ul class="list-group">
+        {% for r in recipes %}
+            <li class="list-group-item">
+                <a href="{{ url_for('recipe_guide', recipe_name=r, step=1) }}">{{ r.capitalize() }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+    <a href="{{ url_for('home') }}" class="btn btn-light">Back to Home</a>
+</div>
+</body>
+</html>

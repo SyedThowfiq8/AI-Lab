@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Recipes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Lobster&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(270deg, #2a0845, #6a11cb, #2575fc);
+            --text-color: #fff;
+            --card-bg: rgba(255,255,255,0.1);
+            --shadow: 0 15px 30px rgba(0,0,0,0.5);
+            --btn-gradient: linear-gradient(135deg, #ff416c, #ff4b2b);
+            --btn-hover-gradient: linear-gradient(135deg, #ff4b2b, #ff416c);
+            --list-bg: linear-gradient(135deg, #ff7e5f, #feb47b);
+        }
+        body {
+            background: var(--bg-gradient);
+            background-size: 600% 600%;
+            animation: gradientBG 16s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 3rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 2.7rem 2.5rem;
+            box-shadow: var(--shadow);
+            animation: fadeIn 1.25s ease forwards;
+        }
+        h2 {
+            font-family: 'Lobster', cursive;
+            text-align: center;
+            font-size: 2.75rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 4px 14px rgba(0,0,0,0.6);
+        }
+        ul.list-group {
+            border-radius: 20px;
+            box-shadow: inset 0 0 30px rgba(255,255,255,0.15);
+        }
+        .list-group-item {
+            background: var(--list-bg);
+            border: none;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            color: var(--text-color);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .list-group-item:hover {
+            transform: scale(1.05) translateY(-7px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+            cursor: pointer;
+        }
+        .alert-info {
+            border-radius: 15px;
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            color: #ffe0e0;
+            font-weight: 700;
+            font-size: 1.15rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .btn-custom {
+            background: var(--btn-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 0.9rem 3rem;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-color);
+            display: inline-block;
+            margin: 1rem 1rem 0 1rem;
+            box-shadow: 0 10px 40px rgba(255,75,43,0.6);
+            transition: background 0.35s ease, transform 0.3s ease;
+            user-select: none;
+        }
+        .btn-custom:hover {
+            background: var(--btn-hover-gradient);
+            transform: scale(1.1);
+        }
+        @keyframes gradientBG {
+            0% {background-position:0% 50%;}
+            50% {background-position:100% 50%;}
+            100% {background-position:0% 50%;}
+        }
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(30px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>📋 All Recipes {% if sorted %}(Sorted){% endif %}</h2>
+    {% if recipes %}
+        <ul class="list-group">
+            {% for r in recipes %}
+                <li class="list-group-item text-center">{{ r | capitalize }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-center" style="font-weight: 600; font-size: 1.3rem;">No recipes found!</p>
+    {% endif %}
+    <div class="alert alert-info">
+        <strong>Total Recipes:</strong> {{ total }}
+    </div>
+    <div class="text-center">
+        <a href="/sort_recipes" class="btn-custom">🔼 Sort Alphabetically</a>
+        <a href="/" class="btn-custom">🏠 Home</a>
+    </div>
+</div>
+</body>
+</html>
